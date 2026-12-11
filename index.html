@@ -1,0 +1,501 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <meta name="theme-color" content="#0f1117">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="robots" content="noindex, nofollow">
+  <title>なろうおすすめ（出先用）</title>
+  <link rel="manifest" href="./manifest.json">
+  <style>
+    :root {
+      --bg: #0f1117;
+      --surface: #181c26;
+      --surface-2: #212635;
+      --border: #2c3347;
+      --text: #eef1f7;
+      --muted: #98a2b8;
+      --primary: #6366f1;
+      --primary-soft: rgba(99, 102, 241, 0.17);
+      --accent: #10b981;
+      --accent-soft: rgba(16, 185, 129, 0.16);
+      --warn: #f59e0b;
+      --warn-soft: rgba(245, 158, 11, 0.16);
+      --danger: #ef4444;
+      --danger-soft: rgba(239, 68, 68, 0.15);
+      --pink: #ec4899;
+      --pink-soft: rgba(236, 72, 153, 0.16);
+      --nav-h: 62px;
+    }
+    body.light {
+      --bg: #f3f5f9;
+      --surface: #ffffff;
+      --surface-2: #edf1f7;
+      --border: #dde3ee;
+      --text: #182032;
+      --muted: #5d677c;
+      --primary: #4f46e5;
+      --primary-soft: rgba(79, 70, 229, 0.11);
+      --accent: #059669;
+      --accent-soft: rgba(5, 150, 105, 0.12);
+      --warn: #d97706;
+      --warn-soft: rgba(217, 119, 6, 0.12);
+      --danger: #dc2626;
+      --danger-soft: rgba(220, 38, 38, 0.11);
+      --pink: #db2777;
+      --pink-soft: rgba(219, 39, 119, 0.11);
+    }
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    html, body {
+      margin: 0; padding: 0; background: var(--bg); color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "Noto Sans JP", "Hiragino Kaku Gothic ProN", sans-serif;
+      line-height: 1.55; min-height: 100vh;
+    }
+    .hidden { display: none !important; }
+    .shell {
+      max-width: 760px; margin: 0 auto;
+      padding-bottom: calc(var(--nav-h) + env(safe-area-inset-bottom, 10px) + 18px);
+    }
+    header {
+      position: sticky; top: 0; z-index: 20;
+      background: color-mix(in srgb, var(--bg) 92%, transparent);
+      backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--border);
+      padding: 12px 14px 10px;
+    }
+    .h-row { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+    h1 { margin: 0; font-size: 1.02rem; }
+    .sub { margin: 2px 0 0; font-size: 0.74rem; color: var(--muted); }
+    .icon-btn {
+      background: var(--surface-2); border: 1px solid var(--border); color: var(--text);
+      width: 36px; height: 36px; border-radius: 10px; font-size: 1rem; cursor: pointer;
+    }
+    main { padding: 14px; }
+    .search-wrap { display: flex; gap: 8px; margin-bottom: 12px; }
+    input[type="search"], input[type="password"], select, textarea {
+      width: 100%; background: var(--surface); color: var(--text);
+      border: 1px solid var(--border); border-radius: 12px; padding: 10px 12px;
+      font: inherit; font-size: 0.92rem; outline: none;
+    }
+    .search-wrap select { width: auto; max-width: 150px; font-size: 0.82rem; padding: 8px 10px; }
+    .list { display: flex; flex-direction: column; gap: 13px; }
+    .card {
+      background: var(--surface); border: 1px solid var(--border);
+      border-radius: 16px; padding: 15px;
+    }
+    .card-top { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 8px; flex-wrap: wrap; }
+    .badges { display: flex; gap: 6px; flex-wrap: wrap; align-items: center; }
+    .score { font-size: 0.76rem; font-weight: 700; padding: 3px 9px; border-radius: 999px; background: var(--primary-soft); color: var(--primary); }
+    .score.high { background: var(--accent-soft); color: var(--accent); }
+    .score.exp { background: var(--warn-soft); color: var(--warn); }
+    .pill { font-size: 0.73rem; padding: 3px 8px; border-radius: 999px; background: var(--surface-2); color: var(--muted); }
+    .pill.done { background: var(--accent-soft); color: var(--accent); }
+    .read-btn {
+      background: var(--primary); color: #fff; text-decoration: none;
+      font-size: 0.8rem; font-weight: 700; padding: 6px 12px; border-radius: 10px; white-space: nowrap;
+    }
+    .title { margin: 0 0 5px; font-size: 1.03rem; line-height: 1.4; }
+    .title a { color: var(--text); text-decoration: none; }
+    .meta { font-size: 0.78rem; color: var(--muted); display: flex; flex-wrap: wrap; gap: 5px 12px; margin-bottom: 8px; }
+    .reasons { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 8px; }
+    .reason { font-size: 0.74rem; padding: 3px 8px; border-radius: 8px; background: var(--pink-soft); color: var(--pink); font-weight: 600; }
+    .story { font-size: 0.87rem; white-space: pre-line; margin: 0 0 8px; cursor: pointer; opacity: 0.93; }
+    .story.clamped { display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
+    .story-hint { font-size: 0.74rem; color: var(--primary); display: inline-block; margin-bottom: 9px; cursor: pointer; }
+    .tags { display: flex; flex-wrap: wrap; gap: 5px; margin-bottom: 10px; }
+    .tag { font-size: 0.72rem; padding: 3px 8px; border-radius: 8px; background: var(--surface-2); color: var(--muted); }
+    .memo-bar {
+      display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px;
+      padding-top: 9px; border-top: 1px solid var(--border);
+    }
+    .m-btn {
+      background: var(--surface-2); border: 1px solid var(--border); color: var(--text);
+      border-radius: 10px; padding: 7px 4px; min-height: 40px; font: inherit; font-size: 0.73rem;
+      font-weight: 600; display: flex; flex-direction: column; align-items: center; justify-content: center; cursor: pointer;
+    }
+    .m-btn.active.love { background: var(--pink-soft); border-color: var(--pink); color: var(--pink); }
+    .m-btn.active.like { background: var(--accent-soft); border-color: var(--accent); color: var(--accent); }
+    .m-btn.active.later { background: var(--primary-soft); border-color: var(--primary); color: var(--primary); }
+    .m-btn.active.dislike { background: var(--danger-soft); border-color: var(--danger); color: var(--danger); }
+    .m-btn.active.neutral, .m-btn.active.skip { border-color: var(--muted); background: var(--border); }
+    .panel {
+      background: var(--surface); border: 1px solid var(--border);
+      border-radius: 16px; padding: 16px; margin-bottom: 14px;
+    }
+    .panel h2 { margin: 0 0 8px; font-size: 1rem; }
+    .helper { font-size: 0.82rem; color: var(--muted); margin: 0 0 10px; }
+    .primary-btn {
+      width: 100%; background: var(--primary); color: #fff; border: none;
+      border-radius: 12px; padding: 12px; font: inherit; font-weight: 700; cursor: pointer;
+    }
+    .danger-btn {
+      width: 100%; background: var(--danger-soft); color: var(--danger); border: 1px solid var(--danger);
+      border-radius: 12px; padding: 10px; font: inherit; font-weight: 600; cursor: pointer; margin-top: 8px;
+    }
+    .empty { text-align: center; padding: 36px 14px; color: var(--muted); font-size: 0.9rem; }
+    nav {
+      position: fixed; left: 0; right: 0; bottom: 0; z-index: 30;
+      height: calc(var(--nav-h) + env(safe-area-inset-bottom, 0px));
+      padding-bottom: env(safe-area-inset-bottom, 0px);
+      background: color-mix(in srgb, var(--surface) 95%, transparent);
+      backdrop-filter: blur(12px);
+      border-top: 1px solid var(--border);
+      display: flex; justify-content: space-around; align-items: center;
+    }
+    .nav-btn {
+      flex: 1; background: transparent; border: none; color: var(--muted);
+      display: flex; flex-direction: column; align-items: center; gap: 2px;
+      font: inherit; font-size: 0.72rem; font-weight: 600; cursor: pointer; position: relative;
+    }
+    .nav-btn .ni { font-size: 1.2rem; }
+    .nav-btn.active { color: var(--primary); }
+    .count-dot {
+      position: absolute; top: -2px; right: 24%;
+      background: var(--pink); color: #fff; font-size: 0.65rem;
+      padding: 1px 6px; border-radius: 999px;
+    }
+    .toast {
+      position: fixed; left: 50%; transform: translateX(-50%);
+      bottom: calc(var(--nav-h) + 14px);
+      background: #1f2937; color: #fff; padding: 10px 16px; border-radius: 12px;
+      font-size: 0.84rem; z-index: 50; box-shadow: 0 8px 20px rgba(0,0,0,0.4);
+    }
+    .lock-screen {
+      min-height: 100vh; display: flex; align-items: center; justify-content: center; padding: 20px;
+    }
+    .lock-box {
+      width: 100%; max-width: 360px; background: var(--surface); border: 1px solid var(--border);
+      border-radius: 18px; padding: 24px; text-align: center;
+    }
+    .lock-box h2 { margin: 0 0 8px; }
+    .lock-box input { margin: 12px 0; text-align: center; letter-spacing: 0.2em; }
+  </style>
+</head>
+<body>
+  <div id="lockScreen" class="lock-screen hidden">
+    <div class="lock-box">
+      <div style="font-size:2rem;margin-bottom:6px;">🔒</div>
+      <h2>パスコード入力</h2>
+      <p class="helper">閲覧用パスコードを入力してください</p>
+      <input type="password" id="passcodeInput" placeholder="パスコード">
+      <button class="primary-btn" id="unlockBtn">ロック解除</button>
+      <p id="lockError" class="helper" style="color:var(--danger);margin-top:8px;"></p>
+    </div>
+  </div>
+
+  <div id="appShell" class="shell hidden">
+    <header>
+      <div class="h-row">
+        <div>
+          <h1>📖 なろうおすすめ（出先用）</h1>
+          <p class="sub" id="metaSub"></p>
+        </div>
+        <button class="icon-btn" id="themeBtn" aria-label="テーマ切替">🌙</button>
+      </div>
+    </header>
+
+    <main>
+      <section id="sec-rec">
+        <div class="search-wrap">
+          <input type="search" id="searchInput" placeholder="タイトル・あらすじ・タグ検索...">
+          <select id="genreSelect"><option value="">全ジャンル</option></select>
+        </div>
+        <div id="recList" class="list"></div>
+      </section>
+
+      <section id="sec-later" class="hidden">
+        <div id="laterList" class="list"></div>
+      </section>
+
+      <section id="sec-memo" class="hidden">
+        <div class="panel">
+          <h2>📝 帰宅後にPCへ反映する評価メモ</h2>
+          <p class="helper">
+            出先で作品カードのボタンを押すと、このスマホ内に仮メモされます。帰宅後、下の「同期コードをコピー」を押してPC側アプリの「⚙️ 好み・設定 → 出先メモを取り込む」に貼り付けるだけで一括反映＆再学習できます。
+          </p>
+          <textarea id="syncCodeBox" rows="4" readonly placeholder="まだ出先メモがありません"></textarea>
+          <div style="height:10px;"></div>
+          <button class="primary-btn" id="copySyncBtn">📋 同期コードをコピー</button>
+          <button class="danger-btn" id="clearMemoBtn">🗑 メモをすべてクリア</button>
+        </div>
+        <div id="memoList" class="list"></div>
+      </section>
+    </main>
+
+    <nav>
+      <button class="nav-btn active" data-tab="rec"><span class="ni">✨</span><span>おすすめ</span></button>
+      <button class="nav-btn" data-tab="later"><span class="ni">📌</span><span>あとで読む</span></button>
+      <button class="nav-btn" data-tab="memo">
+        <span class="ni">📝</span><span>帰宅時同期</span>
+        <span id="memoBadge" class="count-dot hidden">0</span>
+      </button>
+    </nav>
+  </div>
+
+  <div id="toast" class="toast hidden"></div>
+
+  <script>
+    const DATA = {"generated_at": "2026/12/12 02:17", "maturity_pct": 0, "evaluated_count": 0, "total_novels": 0, "passcode_hash": "", "recommendations": [], "later": []};
+    const STORAGE_KEY = 'narou_mobile_memos_v1';
+    const RATINGS = [
+      { key: 'love', emoji: '💖', label: '最高' },
+      { key: 'like', emoji: '👍', label: '面白い' },
+      { key: 'neutral', emoji: '😐', label: '普通' },
+      { key: 'dislike', emoji: '👎', label: '合わない' },
+      { key: 'later', emoji: '📌', label: 'あとで' },
+      { key: 'skip', emoji: '🚫', label: 'スキップ' },
+    ];
+
+    let memos = {};
+    try { memos = JSON.parse(localStorage.getItem(STORAGE_KEY) || '{}'); } catch { memos = {}; }
+
+    const $ = (id) => document.getElementById(id);
+    const esc = (s) => String(s ?? '').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+    const fmtNum = (n) => n >= 10000 ? `${(n/10000).toFixed(n>=100000?0:1)}万` : Number(n||0).toLocaleString('ja-JP');
+
+    let toastTimer = null;
+    function showToast(msg) {
+      const el = $('toast');
+      el.textContent = msg;
+      el.classList.remove('hidden');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => el.classList.add('hidden'), 2600);
+    }
+
+    function saveMemos() {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(memos));
+      updateMemoBadge();
+    }
+
+    function updateMemoBadge() {
+      const cnt = Object.keys(memos).length;
+      const b = $('memoBadge');
+      b.textContent = String(cnt);
+      b.classList.toggle('hidden', cnt === 0);
+    }
+
+    function makeCard(n, isRec) {
+      const card = document.createElement('article');
+      card.className = 'card';
+      const curMemo = memos[n.ncode] || '';
+      const scoreCls = n.is_exploration ? 'exp' : (n.match_score >= 70 ? 'high' : '');
+      const scoreHtml = isRec
+        ? `<span class="score ${scoreCls}">${n.is_exploration ? '✨ 新しい発見' : `マッチ ${n.match_score}%`}</span>`
+        : `<span class="score">📌 あとで読む</span>`;
+      const reasonsHtml = (isRec && n.reasons && n.reasons.length)
+        ? `<div class="reasons">${n.reasons.map(r => `<span class="reason">${esc(r)}</span>`).join('')}</div>`
+        : '';
+      const tagsHtml = (n.keywords || []).map(k => `<span class="tag">#${esc(k)}</span>`).join('');
+      const ep = n.status_key === 'short' ? '短編' : `${n.general_all_no}話`;
+      const btnsHtml = RATINGS.map(r => `
+        <button type="button" class="m-btn ${r.key} ${curMemo === r.key ? 'active' : ''}" data-rate="${r.key}">
+          <span>${r.emoji}</span><span>${r.label}</span>
+        </button>
+      `).join('');
+
+      card.innerHTML = `
+        <div class="card-top">
+          <div class="badges">
+            ${scoreHtml}
+            <span class="pill">${esc(n.genre_name)}</span>
+            <span class="pill ${n.status_key === 'completed' ? 'done' : ''}">${esc(n.status_label)}</span>
+          </div>
+          <a class="read-btn" href="${esc(n.url)}" target="_blank" rel="noopener noreferrer">読む ↗</a>
+        </div>
+        <h3 class="title"><a href="${esc(n.url)}" target="_blank" rel="noopener noreferrer">${esc(n.title)}</a></h3>
+        <div class="meta">
+          <span>${esc(n.writer || '不明')}</span>
+          <span>${ep} / ${fmtNum(n.length)}字</span>
+          <span>★${fmtNum(n.fav_novel_cnt)}</span>
+          ${n.general_lastup ? `<span>更新 ${esc(n.general_lastup)}</span>` : ''}
+        </div>
+        ${reasonsHtml}
+        <p class="story clamped">${esc(n.story || 'あらすじなし')}</p>
+        <span class="story-hint">▼ あらすじをすべて読む</span>
+        <div class="tags">${tagsHtml}</div>
+        <div class="memo-bar">${btnsHtml}</div>
+      `;
+
+      const storyEl = card.querySelector('.story');
+      const hintEl = card.querySelector('.story-hint');
+      const toggle = () => {
+        const c = storyEl.classList.toggle('clamped');
+        hintEl.textContent = c ? '▼ あらすじをすべて読む' : '▲ あらすじを折りたたむ';
+      };
+      storyEl.addEventListener('click', toggle);
+      hintEl.addEventListener('click', toggle);
+
+      card.querySelectorAll('.m-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const r = btn.dataset.rate;
+          if (memos[n.ncode] === r) {
+            delete memos[n.ncode];
+            btn.classList.remove('active');
+            showToast('仮メモを解除しました');
+          } else {
+            memos[n.ncode] = r;
+            card.querySelectorAll('.m-btn').forEach(b => b.classList.toggle('active', b.dataset.rate === r));
+            const meta = RATINGS.find(x => x.key === r);
+            showToast(`${meta.emoji}「${meta.label}」を帰宅時同期用にメモしました`);
+          }
+          saveMemos();
+        });
+      });
+      return card;
+    }
+
+    function renderRecommendations() {
+      const q = $('searchInput').value.trim().toLowerCase();
+      const g = $('genreSelect').value;
+      const list = $('recList');
+      list.innerHTML = '';
+      const filtered = DATA.recommendations.filter(n => {
+        if (g && n.genre_name !== g) return false;
+        if (q) {
+          const hay = `${n.title} ${n.writer} ${n.story} ${(n.keywords||[]).join(' ')}`.toLowerCase();
+          if (!hay.includes(q)) return false;
+        }
+        return true;
+      });
+      if (!filtered.length) {
+        list.innerHTML = '<div class="empty">一致する作品がありません。</div>';
+        return;
+      }
+      filtered.forEach(n => list.appendChild(makeCard(n, true)));
+    }
+
+    function renderLater() {
+      const list = $('laterList');
+      list.innerHTML = '';
+      if (!DATA.later.length) {
+        list.innerHTML = '<div class="empty">「あとで読む」に登録された作品はありません。</div>';
+        return;
+      }
+      DATA.later.forEach(n => list.appendChild(makeCard(n, false)));
+    }
+
+    function renderMemoTab() {
+      const allMap = new Map();
+      DATA.recommendations.forEach(n => allMap.set(n.ncode, n));
+      DATA.later.forEach(n => allMap.set(n.ncode, n));
+
+      const entries = Object.entries(memos);
+      const lines = entries.map(([ncode, rating]) => `${ncode}:${rating}`);
+      $('syncCodeBox').value = lines.length ? `NAROU_SYNC_V1\n${lines.join('\n')}` : '';
+
+      const list = $('memoList');
+      list.innerHTML = '';
+      if (!entries.length) {
+        list.innerHTML = '<div class="empty">出先でボタンを押した作品がここにまとまります。</div>';
+        return;
+      }
+      entries.forEach(([ncode]) => {
+        const n = allMap.get(ncode);
+        if (n) list.appendChild(makeCard(n, false));
+      });
+    }
+
+    function switchTab(tab) {
+      ['rec', 'later', 'memo'].forEach(t => {
+        $(`sec-${t}`).classList.toggle('hidden', t !== tab);
+      });
+      document.querySelectorAll('.nav-btn').forEach(b => {
+        b.classList.toggle('active', b.dataset.tab === tab);
+      });
+      if (tab === 'rec') renderRecommendations();
+      if (tab === 'later') renderLater();
+      if (tab === 'memo') renderMemoTab();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    async function sha256Hex(text) {
+      const buf = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(text));
+      return Array.from(new Uint8Array(buf)).map(b => b.toString(16).padStart(2, '0')).join('');
+    }
+
+    function bootApp() {
+      $('lockScreen').classList.add('hidden');
+      $('appShell').classList.remove('hidden');
+
+      $('metaSub').textContent = `更新: ${DATA.generated_at} / 学習度 ${DATA.maturity_pct}% (評価 ${DATA.evaluated_count}件)`;
+
+      // ジャンル選択肢を構築
+      const genres = [...new Set(DATA.recommendations.map(n => n.genre_name).filter(Boolean))];
+      const sel = $('genreSelect');
+      genres.forEach(g => {
+        const opt = document.createElement('option');
+        opt.value = g; opt.textContent = g;
+        sel.appendChild(opt);
+      });
+
+      if (localStorage.getItem('narou_mobile_theme') === 'light') {
+        document.body.classList.add('light');
+        $('themeBtn').textContent = '☀️';
+      }
+      $('themeBtn').addEventListener('click', () => {
+        const isL = document.body.classList.toggle('light');
+        localStorage.setItem('narou_mobile_theme', isL ? 'light' : 'dark');
+        $('themeBtn').textContent = isL ? '☀️' : '🌙';
+      });
+
+      $('searchInput').addEventListener('input', renderRecommendations);
+      $('genreSelect').addEventListener('change', renderRecommendations);
+
+      document.querySelectorAll('.nav-btn').forEach(b => {
+        b.addEventListener('click', () => switchTab(b.dataset.tab));
+      });
+
+      $('copySyncBtn').addEventListener('click', async () => {
+        const val = $('syncCodeBox').value;
+        if (!val) { showToast('コピーする評価メモがありません'); return; }
+        try {
+          await navigator.clipboard.writeText(val);
+          showToast('同期コードをコピーしました！帰宅後PCに貼り付けてください');
+        } catch {
+          $('syncCodeBox').select();
+          showToast('テキストを選択しました。コピーしてください');
+        }
+      });
+
+      $('clearMemoBtn').addEventListener('click', () => {
+        if (!Object.keys(memos).length) return;
+        memos = {};
+        saveMemos();
+        renderMemoTab();
+        showToast('出先メモをクリアしました');
+      });
+
+      updateMemoBadge();
+      renderRecommendations();
+
+      if ('serviceWorker' in navigator && location.protocol === 'https:') {
+        navigator.serviceWorker.register('./sw.js').catch(() => {});
+      }
+    }
+
+    document.addEventListener('DOMContentLoaded', () => {
+      const needHash = DATA.passcode_hash || '';
+      const unlockedHash = localStorage.getItem('narou_mobile_unlocked') || '';
+      if (needHash && unlockedHash !== needHash) {
+        $('lockScreen').classList.remove('hidden');
+        const tryUnlock = async () => {
+          const val = $('passcodeInput').value.trim();
+          const h = await sha256Hex(val);
+          if (h === needHash) {
+            localStorage.setItem('narou_mobile_unlocked', needHash);
+            bootApp();
+          } else {
+            $('lockError').textContent = 'パスコードが違います';
+          }
+        };
+        $('unlockBtn').addEventListener('click', tryUnlock);
+        $('passcodeInput').addEventListener('keydown', (e) => { if (e.key === 'Enter') tryUnlock(); });
+      } else {
+        bootApp();
+      }
+    });
+  </script>
+</body>
+</html>
