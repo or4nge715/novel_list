@@ -1,0 +1,11 @@
+{
+  "name": "なろうおすすめ(出先用)",
+  "short_name": "なろう推薦",
+  "description": "自宅PCで学習した小説家になろうのおすすめ一覧（出先閲覧用）",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#0f1117",
+  "theme_color": "#0f1117",
+  "lang": "ja"
+}
