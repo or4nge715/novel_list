@@ -1,4 +1,4 @@
-const CACHE_NAME = 'narou-mobile-20261217002556';
+const CACHE_NAME = 'narou-mobile-20261217003554';
 const ASSETS = ['./', './index.html', './manifest.json'];
 
 self.addEventListener('install', (event) => {
